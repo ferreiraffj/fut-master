@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Central de partidas · Fut Master</title>
+<style>
+*{box-sizing:border-box}html{color-scheme:light}body{margin:0;background:#f6f5f2;color:#211d20;font:15px/1.45 Inter,"Segoe UI",Arial,sans-serif}button,a{font:inherit}button{cursor:pointer;color:inherit}button:focus-visible,a:focus-visible{outline:3px solid #ac7618;outline-offset:3px}button{border:0}svg{display:inline-block;vertical-align:middle}.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}.defs{position:absolute;width:0;height:0;overflow:hidden}.wrap{width:min(1160px,calc(100% - 64px));margin:auto}header{background:#fff;border-bottom:1px solid #dedbd7}.bar,.brand,.nav,.today,.btn,.section-title,.meta,.hero-foot,.panel-head,.filters,.match,.event,.panel-foot,.dialog-head{display:flex;align-items:center}.bar{height:72px;gap:46px}.brand{gap:9px;color:#65182e;font-weight:900;font-size:24px;letter-spacing:-1.6px}.mark{height:35px;width:33px}.brand span{font-weight:450}.nav{align-self:stretch;gap:25px}.nav a{display:grid;align-content:center;color:#625a5d;text-decoration:none;font-size:14px;font-weight:600;border-bottom:3px solid transparent;padding-top:3px}.nav a:first-child{color:#751e37;border-color:#751e37}.visitor{margin-left:auto}.btn{justify-content:center;gap:8px;border:1px solid #d8d3d1;border-radius:5px;padding:8px 13px;background:linear-gradient(white,#f7f6f4);box-shadow:inset 0 1px #fff,0 1px 2px #25132112;font-size:13px;font-weight:650}.btn:hover{filter:brightness(.96)}main{padding-block:33px}.section-title,.panel-head,.hero-foot,.panel-foot,.dialog-head{justify-content:space-between}h1,h2,h3,p{margin:0}h1{font-size:clamp(30px,4vw,44px);letter-spacing:-2px;line-height:1.2}.today{gap:8px;color:#605b5c;font-size:14px}.hero{position:relative;isolation:isolate;overflow:hidden;margin-top:20px;color:white;border-radius:7px;background:linear-gradient(110deg,#411326,#721f3a 54%,#401327)}.field{position:absolute;inset:0;width:100%;height:100%;z-index:-1;opacity:.13;color:#dfaeb4}.hero-top{display:flex;align-items:center;gap:12px;padding:18px 24px}.live{display:inline-flex;align-items:center;gap:6px;padding:3px 7px;border-radius:3px;background:#ffedef;color:#8a1733;font-size:10px;font-weight:800;letter-spacing:.7px}.live:before{content:"";width:6px;height:6px;background:#ce2e50;border-radius:50%}.cup{font-size:14px;font-weight:650}.hero-top .competition{margin-left:auto;color:#ebd5da;font-size:13px}.scoreboard{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;max-width:760px;margin:2px auto 24px;text-align:center}.club{font-size:19px;font-weight:700}.crest{width:58px;height:64px;display:block;margin:0 auto 5px}.score{font-size:clamp(48px,7vw,80px);font-weight:750;letter-spacing:-4px;line-height:1.05;font-variant-numeric:tabular-nums}.score em{font-style:normal;color:#cead81;font-size:.68em;vertical-align:9%}.clock{color:#f0ce97;font-weight:650;font-size:13px;margin-top:7px}.hero-foot{background:#240a1752;padding:12px 24px;border-top:1px solid #ffffff20}.meta{gap:8px;color:#f0e1e5;font-size:13px}.hero-foot .btn{color:#55192d}.grid{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(280px,1fr);gap:22px;margin-top:24px;align-items:start}.panel{background:white;border:1px solid #e1ddda;border-radius:7px;overflow:hidden}.panel-head{padding:17px 20px 13px;gap:8px}.panel-head h2{font-size:21px;letter-spacing:-.8px}.count,.small{font-size:12px;color:#686065}.filters{gap:5px;padding:0 20px 16px}.filter{font-size:12px;font-weight:600;padding:6px 11px;border-radius:4px;border:1px solid #e4dfdc;background:#fff}.filter[aria-pressed=true]{background:#691d35;border-color:#691d35;color:white}.group{background:#f6f4ef;padding:7px 20px;display:flex;gap:8px;align-items:center;color:#524438;font-size:12px;font-weight:650}.group .i{width:15px;color:#926b28}.match{width:100%;text-align:left;gap:14px;padding:10px 18px;background:#fff;border-bottom:1px solid #eeeae7}.match:hover,.match:focus-visible{background:#fbf8f5}.status{width:65px;flex:none;text-align:center;font-size:11px;color:#6a6466}.playing{color:#a12547;font-weight:700}.teams{border-left:1px solid #e4dfdc;padding-left:15px;flex:1}.teamline{display:flex;align-items:center;gap:8px;font-size:14px;line-height:1.7}.mini{width:17px;height:19px}.teamline b{margin-left:auto}.match>.i{width:14px;color:#8b8283}.event{align-items:start;gap:12px;margin-inline:18px;padding:15px 0;border-top:1px solid #ede9e5}.minute{font-size:13px;font-weight:700;color:#781f3b;min-width:35px;font-variant-numeric:tabular-nums}.event .i{color:#956b28}.event strong{font-size:14px}.event p{font-size:12px;color:#706669;margin-top:2px}.panel-foot{padding:12px 18px;background:#faf9f7;color:#746a6c;font-size:12px}.panel-foot button{background:none;color:#721c36;font-weight:650}.footnote{margin:21px 0;color:#786f71;font-size:12px}dialog{padding:22px;border:1px solid #d6cfca;border-radius:6px;width:min(420px,calc(100% - 32px));color:inherit}dialog::backdrop{background:#20101870}.dialog-head{gap:12px;margin-bottom:14px}dialog h2{font-size:21px}dialog p{margin:9px 0}.dialog-score{font-weight:750;font-size:22px;color:#681f37}
+@media(max-width:780px){.wrap{width:calc(100% - 32px)}.grid{grid-template-columns:1fr}.bar{gap:24px}.today{font-size:12px}}
+@media(max-width:560px){.bar{height:58px}.nav{display:none}.section-title{align-items:start;flex-direction:column;gap:5px}main{padding-block:21px}.hero{margin-top:14px}.hero-top,.hero-foot{padding:13px 12px}.hero-top{gap:7px;flex-wrap:wrap}.hero-top .competition{font-size:11px}.cup{font-size:12px}.scoreboard{margin:12px 8px 18px;grid-template-columns:1fr 84px 1fr}.crest{width:45px;height:52px}.club{font-size:14px}.clock{font-size:11px}.meta{font-size:11px;gap:4px}.hero-foot .btn{font-size:12px;padding:8px}.grid{margin-top:16px;gap:16px}.panel-head,.filters{padding-inline:13px}.match{padding-inline:8px;gap:8px}.status{width:54px}.teams{padding-left:9px}.section-title h1{font-size:32px}.filter{min-height:34px}.brand{font-size:22px}}
+</style>
+</head>
+<body>
+<svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v5m10-5v5M3 11h18"/></symbol>
+<symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M4 21v-2a8 6 0 0 1 16 0v2z"/></symbol>
+<symbol id="doc" viewBox="0 0 24 24"><path d="M5 3h9l5 5v13H5zM14 3v6h5M8 13h8m-8 4h6"/></symbol>
+<symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="2.4"/></symbol>
+<symbol id="cup" viewBox="0 0 24 24"><path d="M7 3h10v6a5 5 0 0 1-10 0zM7 5H3v2a5 5 0 0 0 5 5m9-7h4v2a5 5 0 0 1-5 5M12 14v5m-5 2h10m-8-2h6"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+<symbol id="ball" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m12 7 5 4-2 5H9l-2-5zM12 7V3m5 8 4-1m-6 6 2 4m-8-4-2 4m0-9-4-1"/></symbol>
+<symbol id="card" viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="1.5" transform="rotate(12 12 12)"/></symbol>
+</defs></svg>
+<header><div class="bar wrap"><div class="brand"><svg class="mark" viewBox="0 0 36 40" aria-hidden="true"><path fill="#681b32" d="M1 2h34v21q-2 9-17 16Q3 31 1 23z"/><path fill="#edc98c" d="M8 10h21l-3 5H15l-2 4h10l-3 5h-9l-3 5H4z"/></svg><div>Fut<span>Master</span></div></div><nav class="nav"><a href="#partidas">Partidas</a><a href="#lances">Últimos lances</a></nav><button class="btn visitor" id="access"><svg class="i"><use href="#user"/></svg>Entrar</button></div></header>
+<main class="wrap">
+<div class="section-title"><h1>Central de partidas</h1><div class="today"><svg class="i"><use href="#calendar"/></svg>Sábado, 28 de novembro de 2026</div></div>
+<section class="hero" aria-label="Partida em destaque">
+<svg class="field" viewBox="0 0 1100 320" preserveAspectRatio="xMidYMid slice" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><g transform="rotate(-13 550 160)"><rect x="75" y="-38" width="950" height="400"/><path d="M550-38v400M75 42h140v240H75m950-240H885v240h140M75 100h50v122H75m950-122h-50v122h50"/><circle cx="550" cy="162" r="73"/><circle cx="550" cy="162" r="3"/></g></svg>
+<div class="hero-top"><span class="live">AO VIVO</span><span class="cup">Copa 13 Loucos</span><span class="competition">Futsal · Fase de grupos</span></div>
+<div class="scoreboard"><div class="club" id="home"></div><div><div class="score">3 <em>:</em> 2</div><div class="clock">2º tempo · 14:24</div></div><div class="club" id="away"></div></div>
+<div class="hero-foot"><span class="meta"><svg class="i"><use href="#pin"/></svg>Quadra Central · Jogo 14</span><button class="btn" data-game="0"><svg class="i"><use href="#doc"/></svg>Ver súmula</button></div>
+</section>
+<div class="grid"><section class="panel" id="partidas"><div class="panel-head"><h2>Jogos do dia</h2><span class="count" id="count"></span></div><div class="filters" aria-label="Modalidade"></div><div id="games"></div></section>
+<section class="panel" id="lances"><div class="panel-head"><h2>Últimos lances</h2></div><div id="events"></div><div class="panel-foot">União Futsal × Estrela Norte<button data-game="0" aria-label="Ver súmula do jogo em destaque">Ver súmula ›</button></div></section></div>
+<p class="footnote">Prévia de design · Partidas e resultados fictícios</p>
+</main>
+<dialog id="detail" aria-labelledby="dlgTitle"><div class="dialog-head"><h2 id="dlgTitle"></h2><form method="dialog"><button class="btn" aria-label="Fechar">Fechar</button></form></div><div id="dlgBody"></div></dialog>
+<script>
+const icon=id=>'<svg class="i" aria-hidden="true"><use href="#'+id+'"/></svg>';
+const clubs=[
+ ['União Futsal','UF','#90243b','bars'],['Estrela Norte','EN','#263f50','star'],['Real Aurora','RA','#995823','stripe'],['Atlético Sul','AS','#245243','bars'],['Vila Nova','VN','#294d78','stripe'],['Porto Real','PR','#634179','star'],['Nacional','NC','#354b61','bars'],['Santa Cruz','SC','#853447','stripe']
+];
+function crest(index,small=false){
+ const [,initials,color,style]=clubs[index];
+ const ornament={star:'<path fill="#edc376" d="m30 22 4 9 10 1-8 7 2 10-8-5-8 5 2-10-8-7 10-1z"/>',bars:'<path stroke="#fff" stroke-width="5" d="M19 28v15m10-15v21m10-21v15"/>',stripe:'<path stroke="#ebc887" stroke-width="7" d="m17 40 23-17m-17 24 20-15"/>'}[style];
+ return '<svg class="'+(small?'mini':'crest')+'" aria-hidden="true" viewBox="0 0 60 64"><path fill="'+color+'" stroke="#d8bb8b" stroke-width="2.3" d="M5 6 30 2l25 4v22q0 22-25 33Q5 50 5 28z"/><path fill="none" stroke="#fcf3de" opacity=".72" d="m9 9 21-3 21 3v19q0 18-21 29Q9 46 9 28z"/><text x="30" y="21" text-anchor="middle" fill="white" font-family="Georgia,serif" font-weight="bold" font-size="14">'+initials+'</text>'+ornament+'</svg>';
+}
+const games=[
+ {cup:'Copa 13 Loucos',mode:'Futsal',a:0,b:1,goals:[3,2],status:'2ºT · 14:24',place:'Quadra Central',phase:'Fase de grupos'},
+ {cup:'Copa 13 Loucos',mode:'Futsal',a:2,b:3,goals:[2,1],status:'Encerrado',place:'Quadra Central',phase:'Fase de grupos'},
+ {cup:'Liga Society',mode:'Fut7',a:4,b:5,status:'16:00',place:'Arena Society',phase:'Semifinal'},
+ {cup:'Copa Municipal',mode:'Campo',a:6,b:7,status:'17:30',place:'Estádio Municipal',phase:'Quartas de final'}
+];
+const actions=[['13′10″','ball','Gol do União Futsal','Camisa 10 · Placar de 3 a 2'],['11′42″','card','Cartão amarelo','Estrela Norte · Camisa 5'],['08′36″','ball','Gol do Estrela Norte','Camisa 9 · Empate em 2 a 2']];
+const get=id=>document.getElementById(id);
+get('home').innerHTML=crest(0)+clubs[0][0];get('away').innerHTML=crest(1)+clubs[1][0];
+function render(filter){
+ let html='',previous='',total=0;
+ games.forEach((g,i)=>{
+  if(filter!=='Todos'&&filter!==g.mode)return;
+  total++;
+  if(previous!==g.cup)html+='<div class="group">'+icon('cup')+g.cup+' · '+g.mode+'</div>';
+  previous=g.cup;
+  const team=(id,j)=>'<div class="teamline">'+crest(id,true)+clubs[id][0]+'<b>'+(g.goals?.[j]??'–')+'</b></div>';
+  html+='<button class="match" data-game="'+i+'"><span class="status '+(i===0?'playing':'')+'">'+(i===0?'Ao vivo<br>':'')+g.status+'</span><span class="teams">'+team(g.a,0)+team(g.b,1)+'</span>'+icon('arrow')+'</button>';
+ });
+ get('games').innerHTML=html;get('count').textContent=total+(total===1?' partida':' partidas');
+ document.querySelectorAll('.filter').forEach(b=>b.setAttribute('aria-pressed',String(b.textContent===filter)));
+}
+const filters=document.querySelector('.filters');
+['Todos','Futsal','Fut7','Campo'].forEach(mode=>{const b=document.createElement('button');b.className='filter';b.textContent=mode;b.onclick=()=>render(mode);filters.append(b)});
+render('Todos');
+get('events').innerHTML=actions.map(([minute,type,title,desc])=>'<div class="event"><span class="minute">'+minute+'</span>'+icon(type)+'<div><strong>'+title+'</strong><p>'+desc+'</p></div></div>').join('');
+function openDetail(title,html){get('dlgTitle').textContent=title;get('dlgBody').innerHTML=html;get('detail').showModal()}
+document.addEventListener('click',e=>{
+ const btn=e.target.closest('[data-game]');if(!btn)return;
+ const i=Number(btn.dataset.game),g=games[i];
+ openDetail('Súmula da partida','<p class="small">'+g.cup+' · '+g.phase+'</p><p class="dialog-score">'+clubs[g.a][0]+' '+(g.goals?g.goals.join(' × '):'×')+' '+clubs[g.b][0]+'</p><p>'+g.mode+' · '+g.place+'</p><p>'+(i===0?'Ao vivo · ':g.goals?'':'Início previsto · ')+g.status+'</p>'+(i===0?'<hr><p>1º tempo: 2 × 1</p><p>2º tempo: 1 × 1</p>':''));
+});
+get('access').onclick=()=>openDetail('Acesso ao Fut Master','<p>Você está navegando como visitante.</p><p class="small">O login com Google estará disponível na versão do aplicativo.</p>');
+</script>
+</body>
+</html>
