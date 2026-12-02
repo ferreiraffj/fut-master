@@ -1,7 +1,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { published } from "../lib/server";
-import { Board, Layout, Timeline } from "../components/Layout";
+import { MatchScore, MatchHistory } from "../components/MatchConsole";
+import { Layout } from "../components/Layout";
 import usePublishedRefresh from "../components/usePublishedRefresh";
 export async function getServerSideProps({ params, res }) {
   res.setHeader("Cache-Control", "no-store");
@@ -11,7 +12,7 @@ export async function getServerSideProps({ params, res }) {
 export default function Match({ sheet }) {
   usePublishedRefresh(sheet.publication.status === "Em andamento");
   const g = sheet.publication,
-    [tab, setTab] = useState("Resumo"),
+    [tab, setTab] = useState("Lances"),
     [link, setLink] = useState("");
   async function share() {
     try {
@@ -33,15 +34,15 @@ export default function Match({ sheet }) {
         </button>
       </div>
       <p role="status">{link}</p>
-      <Board sheet={sheet} details />
+      <MatchScore game={g} summary={g} />
       <div className="panel detail">
         <div className="panel-head">
           <h2>
-            {g.date.split("-").reverse().join("/")} · {g.status}
-          </h2>
+            Acompanhar partida
+          </h2><span className="count">Revisão {sheet.revision}</span>
         </div>
         <div className="filters">
-          {["Resumo", "Lances", "Escalações"].map((t) => (
+          {["Lances", "Escalações", "Resumo"].map((t) => (
             <button
               key={t}
               className="filter"
@@ -53,7 +54,7 @@ export default function Match({ sheet }) {
           ))}
         </div>
         {tab === "Lances" ? (
-          <Timeline g={g} />
+          <MatchHistory game={g} summary={g} />
         ) : tab === "Escalações" ? (
           ["a", "b"].map((s) => (
             <section key={s} className="inset">

@@ -1,6 +1,9 @@
 import Head from "next/head";
 import Link from "next/link";
 const paths = {
+  card: "m8 3 10 2-3 16-10-2z",
+  flag: "M5 21V3m0 1c5-4 9 4 15 0l-2 9c-5 4-9-4-13 0",
+  more: "M4 8h16M4 16h16M8 5v6m8 2v6",
   doc: "M5 3h9l5 5v13H5zM14 3v6h5M8 13h8m-8 4h6",
   user: "M4 21v-2a8 6 0 0 1 16 0v2zM15.5 8a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0",
   pin: "M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 0 1 16 0zM14 10a2 2 0 1 1-4 0 2 2 0 1 1 4 0",

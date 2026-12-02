@@ -1,12 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import {
-  modes,
-  statuses,
-  types,
-  periods,
-  project,
-  validate,
-} from "../lib/domain.mjs";
+import { modes, statuses, project, validate } from "../lib/domain.mjs";
+import { MatchScore, EventDesk } from "./MatchConsole";
 import { request } from "../lib/client";
 function Field({ label, options, value, onChange, type = "text", ...rest }) {
   const props = {
@@ -57,25 +51,15 @@ const initialPlayer = {
   keeper: false,
   captain: false,
 };
-const initialEvent = {
-  side: "a",
-  shirt: "",
-  enter: "",
-  period: periods[0],
-  clock: "00:00",
-  type: "Gol",
-  note: "",
-  returnTime: "",
-};
 const initialKick = { side: "a", shirt: "", result: "Convertido" };
 function Items({ game, setGame, onCommit, kind }) {
   const proto = {
       players: initialPlayer,
-      events: initialEvent,
       kicks: initialKick,
     }[kind],
     items = game[kind];
-  const [item, setItem] = useState({ ...proto }),
+  const [open, setOpen] = useState(false),
+    [item, setItem] = useState({ ...proto }),
     [idx, setIdx] = useState(-1),
     [error, setError] = useState("");
   const prop = (key, label, options, type) => (
@@ -98,15 +82,15 @@ function Items({ game, setGame, onCommit, kind }) {
       .map((p) => [p.shirt, "#" + p.shirt + " · " + p.name]),
   ];
   function reset() {
+    setOpen(false);
     setIdx(-1);
     setItem({
       ...proto,
       side: item.side,
-      ...(kind === "events" ? { period: item.period, clock: item.clock } : {}),
     });
     setError("");
   }
-  function commit() {
+  async function commit() {
     const updated = {
       ...game,
       [kind]:
@@ -116,75 +100,77 @@ function Items({ game, setGame, onCommit, kind }) {
     };
     try {
       validate(updated);
-      setGame(updated);
-      onCommit(updated);
-      reset();
+      if (await onCommit(updated)) reset();
     } catch (e) {
       setError(e.message);
     }
   }
-  const title =
-    kind === "players" ? "Atleta" : kind === "events" ? "Lance" : "Cobrança";
+  const title = kind === "players" ? "Atleta" : "Cobrança";
   return (
     <>
-      <div className="formgrid">
-        {prop("side", "Equipe", [
-          ["a", game.a || "Equipe A"],
-          ["b", game.b || "Equipe B"],
-        ])}
-        {kind === "players" ? (
-          <>
-            {prop("name", "Nome completo")}
-            {prop("shirt", "Camisa")}
-            {prop("year", "Ano de nascimento", null, "number")}
-            {prop("role", "Condição", [
-              "Titular",
-              "Reserva",
-              "Fora da partida",
-            ])}
-            {["keeper", "captain"].map((k, i) => (
-              <Check
-                key={k}
-                label={["Goleiro", "Capitão"][i]}
-                value={item[k]}
-                onChange={(v) => setItem({ ...item, [k]: v })}
-              />
-            ))}
-          </>
-        ) : (
-          <>
-            {prop(
-              "shirt",
-              kind === "events" ? "Camisa (se aplicável)" : "Cobrador",
-              shirts,
-            )}
-            {kind === "events" ? (
-              <>
-                {prop("type", "Evento", types(game))}
-                {prop("period", "Período", periods)}
-                {prop("clock", "Tempo (min:seg)")}
-                {item.type === "Substituição" &&
-                  prop("enter", "Camisa de quem entra", shirts)}
-                {prop("note", "Motivo ou observação interna")}
-                {prop("returnTime", "Retorno autorizado (se aplicável)")}
-              </>
-            ) : (
-              prop("result", "Resultado", ["Convertido", "Perdido"])
-            )}
-          </>
-        )}
-      </div>
-      <div className="actions">
-        <button className="btn" onClick={commit}>
-          {idx < 0 ? "Adicionar" : "Aplicar alteração"} · {title}
-        </button>
-        {idx >= 0 && (
-          <button className="btn" onClick={reset}>
-            Cancelar alteração
+      <div className="history-title">
+        <h2>
+          {kind === "players" ? "Elenco da partida" : "Disputa de pênaltis"}
+        </h2>
+        {!open && (
+          <button className="btn" onClick={() => setOpen(true)}>
+            {kind === "players" ? "Adicionar atleta" : "Registrar cobrança"}
           </button>
         )}
       </div>
-      {error && <p role="alert">{error}</p>}
+      {open && (
+        <>
+          <div className="formgrid">
+            {prop("side", "Equipe", [
+              ["a", game.a || "Equipe A"],
+              ["b", game.b || "Equipe B"],
+            ])}
+            {kind === "players" ? (
+              <>
+                {prop("name", "Nome completo")}
+                {prop("shirt", "Camisa")}
+                {prop("year", "Ano de nascimento", null, "number")}
+                {prop("role", "Condição", [
+                  "Titular",
+                  "Reserva",
+                  "Fora da partida",
+                ])}
+                {["keeper", "captain"].map((k, i) => (
+                  <Check
+                    key={k}
+                    label={["Goleiro", "Capitão"][i]}
+                    value={item[k]}
+                    onChange={(v) => setItem({ ...item, [k]: v })}
+                  />
+                ))}
+              </>
+            ) : (
+              <>
+                {prop("shirt", "Cobrador", shirts)}
+                {prop("result", "Resultado", ["Convertido", "Perdido"])}
+              </>
+            )}
+          </div>
+          <div className="actions">
+            <button className="btn" onClick={commit}>
+              {idx < 0 ? "Adicionar" : "Aplicar alteração"} · {title}
+            </button>
+            {open && (
+              <button className="btn" onClick={reset}>
+                Cancelar alteração
+              </button>
+            )}
+          </div>
+          {error && <p role="alert">{error}</p>}
+        </>
+      )}
+      {!items.length && (
+        <p className="empty">
+          {kind === "players"
+            ? "Nenhum atleta relacionado."
+            : "Nenhuma cobrança registrada."}
+        </p>
+      )}
       <ol className="entries">
         {items.map((r, i) => (
           <li key={i}>
@@ -209,6 +195,7 @@ function Items({ game, setGame, onCommit, kind }) {
             <button
               className="btn"
               onClick={() => {
+                setOpen(true);
                 setIdx(i);
                 setItem({ ...r });
                 setError("");
@@ -233,7 +220,8 @@ function Items({ game, setGame, onCommit, kind }) {
 }
 export default function Editor({ sheet, staff, admin, onClose }) {
   const [game, setGame] = useState(sheet.draft),
-    [tab, setTab] = useState("Partida"),
+    [tab, setTab] = useState(sheet.version ? "Mesa" : "Partida"),
+    [side, setSide] = useState("a"),
     [version, setVersion] = useState(sheet.version),
     [revision, setRevision] = useState(sheet.revision),
     [active, setActive] = useState(sheet.active),
@@ -243,6 +231,20 @@ export default function Editor({ sheet, staff, admin, onClose }) {
     [dirty, setDirty] = useState(false);
   const retry = useRef(null);
   function change(g) {
+    if (g.timer?.started && g.status !== "Em andamento") {
+      g = {
+        ...g,
+        timer: {
+          ...g.timer,
+          elapsed: Math.min(
+            59999,
+            g.timer.elapsed +
+              Math.max(0, Math.floor((Date.now() - g.timer.started) / 1000)),
+          ),
+          started: null,
+        },
+      };
+    }
     setGame(g);
     setDirty(true);
     setMsg("");
@@ -287,6 +289,7 @@ export default function Editor({ sheet, staff, admin, onClose }) {
         requestId: retry.current.id,
       });
       setVersion(saved.version);
+      setGame(current);
       retry.current = null;
       setDirty(false);
       if (operation === "publish") {
@@ -302,8 +305,10 @@ export default function Editor({ sheet, staff, admin, onClose }) {
             ? "Súmula publicada."
             : "Publicação retirada.",
       );
+      return true;
     } catch (e) {
       setMsg(e.message);
+      return false;
     } finally {
       setBusy(false);
     }
@@ -320,18 +325,24 @@ export default function Editor({ sheet, staff, admin, onClose }) {
       >
         ‹ Voltar ao painel
       </button>
-      <div className="editor-title">
-        <h1>
-          {game.a || "Equipe A"} × {game.b || "Equipe B"}
-        </h1>
-        <p>
-          {game.mode} · Placar {p.score.a} × {p.score.b} ·{" "}
+      <div className="match-heading">
+        <h1>Mesa da partida</h1>
+        <span>
           {active ? "Publicada · revisão " + revision : "Rascunho privado"}
-        </p>
+        </span>
       </div>
-      <fieldset disabled={busy} className="panel editor">
+      <fieldset disabled={busy} className="match-editor editor">
+        <MatchScore
+          game={game}
+          summary={p}
+          side={side}
+          onSelect={(value) => {
+            setSide(value);
+            setTab("Mesa");
+          }}
+        />
         <div className="filters">
-          {["Partida", "Escalações", "Lances", "Pênaltis", "Conferência"].map(
+          {["Mesa", "Partida", "Escalações", "Pênaltis", "Conferência"].map(
             (t) => (
               <button
                 className="filter"
@@ -344,6 +355,15 @@ export default function Editor({ sheet, staff, admin, onClose }) {
             ),
           )}
         </div>
+        {tab === "Mesa" && (
+          <EventDesk
+            key={side}
+            game={game}
+            summary={p}
+            side={side}
+            save={(updated) => write("save", updated)}
+          />
+        )}
         {tab === "Partida" && (
           <>
             <div className="formgrid">
@@ -406,17 +426,13 @@ export default function Editor({ sheet, staff, admin, onClose }) {
             )}
           </>
         )}
-        {["Escalações", "Lances", "Pênaltis"].includes(tab) && (
+        {["Escalações", "Pênaltis"].includes(tab) && (
           <Items
             key={tab}
             game={game}
             setGame={change}
             onCommit={(updated) => write("save", updated)}
-            kind={
-              { Escalações: "players", Lances: "events", Pênaltis: "kicks" }[
-                tab
-              ]
-            }
+            kind={{ Escalações: "players", Pênaltis: "kicks" }[tab]}
           />
         )}
         {tab === "Conferência" && (

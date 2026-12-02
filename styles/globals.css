@@ -677,3 +677,353 @@ fieldset:disabled {
 .detail .filters {
   flex-wrap: wrap;
 }
+
+/* Mesa e acompanhamento público compartilham a orientação das equipes. */
+.match-heading,
+.score-heading,
+.history-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.match-heading {
+  margin: 18px 0;
+}
+.match-heading span,
+.history-title span,
+.history-title small {
+  font-size: 13px;
+  color: #6e6266;
+}
+.match-editor.editor {
+  padding: 0;
+  border: 0;
+}
+.match-editor > .filters {
+  margin: 16px 0;
+  padding: 0;
+  gap: 6px;
+}
+.score-surface,
+.event-console,
+.match-history {
+  border: 1px solid #ddd7d4;
+  background: white;
+  border-radius: 6px;
+  min-width: 0;
+}
+.score-surface {
+  margin-top: 16px;
+  overflow: hidden;
+}
+.score-heading,
+.score-caption,
+.history-title,
+.period-head {
+  padding: 12px 20px;
+}
+.score-heading {
+  background: #601b32;
+  color: white;
+  font-size: 14px;
+  border-bottom: 2px solid #b79055;
+}
+.score-heading span {
+  background: #ffffff18;
+  padding: 3px 7px;
+  border: 1px solid #ffffff44;
+  border-radius: 3px;
+  font-size: 12px;
+}
+.score-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+  max-width: 680px;
+  margin: auto;
+  padding: 21px 12px;
+}
+.score-team,
+.match-digits {
+  text-align: center;
+  min-width: 0;
+}
+.choose-team {
+  display: inline-flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 5px;
+  background: none;
+  font-size: clamp(14px, 2vw, 20px);
+  padding: 0 4px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.badge-ring {
+  display: grid;
+  place-items: center;
+  width: 70px;
+  height: 70px;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  background: #f6f4ef;
+}
+.choose-team[aria-pressed="true"] .badge-ring {
+  border-color: #7c2340;
+  box-shadow: 0 0 0 2px #fff inset;
+}
+.badge-ring .crest {
+  margin: 0;
+  width: 42px;
+  height: 48px;
+}
+.match-digits {
+  align-self: center;
+}
+.match-digits b {
+  display: block;
+  font-size: clamp(38px, 6vw, 64px);
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.match-digits em {
+  font-style: normal;
+  color: #ad926e;
+  padding: 0 8px;
+  font-weight: 400;
+}
+.match-digits small,
+.foul-display span {
+  font-size: 12px;
+  color: #72676a;
+}
+.match-digits > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+  color: #74243e;
+}
+.match-digits .i {
+  width: 15px;
+}
+.foul-display {
+  margin-top: 8px;
+}
+.foul-display div {
+  display: flex;
+  gap: 3px;
+  justify-content: center;
+  margin-top: 4px;
+}
+.foul-display i {
+  width: 14px;
+  height: 6px;
+  background: #ece8e5;
+  border-radius: 1px;
+}
+.foul-display .marked {
+  background: #a16c25;
+}
+.score-caption {
+  border-top: 1px solid #e9e3df;
+  text-align: center;
+  font-size: 13px;
+  color: #61565b;
+}
+.desk-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 16px;
+  align-items: start;
+}
+.history-title h2 {
+  font-size: 19px;
+  letter-spacing: -0.5px;
+}
+.history-title small {
+  display: block;
+  margin-bottom: 2px;
+}
+.quick-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(58px, 1fr));
+  gap: 6px;
+  padding: 4px 14px 16px;
+}
+.quick-actions button {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 10px 2px;
+  border: 1px solid #cebcc2;
+  background: linear-gradient(white, #faf7f8);
+  color: #631830;
+  font-weight: 650;
+  border-radius: 5px;
+  font-size: 13px;
+}
+.quick-actions button[aria-pressed="true"] {
+  background: #6b1d36;
+  color: white;
+  border-color: #6b1d36;
+}
+.event-fields {
+  padding: 15px;
+  border-top: 1px solid #e4ddda;
+}
+.event-fields h3 {
+  margin: 0 0 12px;
+}
+.event-fields details {
+  margin-top: 12px;
+}
+.event-fields summary {
+  cursor: pointer;
+  color: #732139;
+}
+.event-fields details label {
+  margin-top: 8px;
+}
+.event-fields .formgrid {
+  grid-template-columns: 1fr 1fr;
+}
+.match-history ol {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.period-head {
+  background: #f6f3ee;
+  font-size: 13px;
+  text-align: center;
+  color: #64574d;
+}
+.period-head span {
+  margin-left: 8px;
+}
+.lane {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 48px minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+  padding: 10px 14px;
+}
+.lane:before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+  background: #e4ddd6;
+}
+.lane > div {
+  overflow-wrap: anywhere;
+}
+.lane-a > div {
+  text-align: right;
+}
+.lane-b > div {
+  grid-column: 3;
+}
+.lane time {
+  grid-column: 2;
+  grid-row: 1;
+  position: relative;
+  background: white;
+  text-align: center;
+  color: #72223e;
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.lane small {
+  display: block;
+  font-size: 12px;
+}
+.lane button {
+  background: transparent;
+  color: #75243e;
+  text-decoration: underline;
+  padding: 5px 0;
+  font-size: 12px;
+}
+.detail > .match-history {
+  border: 0;
+  border-radius: 0;
+}
+.match-editor > .formgrid,
+.match-editor > .entries {
+  background: white;
+  border: 1px solid #e3ddda;
+  border-radius: 5px;
+  padding: 16px;
+}
+@media (max-width: 760px) {
+  .desk-grid {
+    grid-template-columns: 1fr;
+  }
+  .match-heading {
+    align-items: start;
+    flex-direction: column;
+  }
+  .score-main {
+    gap: 6px;
+    padding: 15px 6px;
+  }
+  .badge-ring {
+    width: 54px;
+    height: 54px;
+  }
+  .badge-ring .crest {
+    width: 34px;
+    height: 40px;
+  }
+  .score-heading,
+  .history-title,
+  .score-caption {
+    padding: 10px 12px;
+  }
+  .foul-display i {
+    width: 10px;
+  }
+  .match-digits em {
+    padding: 0 4px;
+  }
+  .quick-actions {
+    grid-template-columns: repeat(auto-fit, minmax(46px, 1fr));
+  }
+  .lane {
+    gap: 5px;
+    padding-inline: 8px;
+  }
+}
+.event-choice {
+  grid-column: 1/-1;
+}
+.event-choice strong {
+  font-size: 14px;
+}
+.event-choice > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 5px;
+}
+.event-choice button {
+  border: 1px solid #d7cfcd;
+  border-radius: 4px;
+  padding: 7px 10px;
+  background: #fff;
+  font-size: 14px;
+}
+.event-choice button[aria-pressed="true"] {
+  background: #f5e9ec;
+  color: #6b1d36;
+  border-color: #8b4761;
+}
