@@ -1,33 +1,14 @@
-import { useEffect, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Crest, Icon } from "./Layout";
 import { periods, types } from "../lib/domain.mjs";
-
-function secondsAt(timer, now) {
-  return Math.min(
-    59999,
-    timer.elapsed +
-      (timer.started
-        ? Math.max(0, Math.floor((now - timer.started) / 1000))
-        : 0),
-  );
-}
-function formatClock(seconds) {
-  return (
-    String(Math.floor(seconds / 60)).padStart(2, "0") +
-    ":" +
-    String(seconds % 60).padStart(2, "0")
-  );
-}
-function matchTimer(game, summary) {
-  if (game.timer) return game.timer;
-  const last = summary.events.at(-1);
-  const [m, s] = (last?.clock || "00:00").split(":").map(Number);
-  return {
-    period: last?.period || periods[0],
-    elapsed: m * 60 + s,
-    started: null,
-  };
-}
+import {
+  elapsedAt,
+  clockMarks,
+  formatMatchClock,
+  markMatchClock,
+  matchTimer,
+  stopMatchClock,
+} from "../lib/match-clock.mjs";
 function useNow(running) {
   const [now, setNow] = useState(0);
   useEffect(() => {
@@ -38,11 +19,16 @@ function useNow(running) {
   }, [running]);
   return now;
 }
-export function MatchScore({ game, summary, side, onSelect }) {
+export function MatchScore({ game, summary, side, onSelect, children }) {
   const timer = matchTimer(game, summary);
   const now = useNow(timer.started);
   const period = timer.period;
-  const clock = formatClock(secondsAt(timer, now || timer.started || 0));
+  const clock = formatMatchClock(elapsedAt(timer, now || timer.started || 0));
+  const live = game.status === "Em andamento" && timer.started !== null;
+  let status = game.status;
+  if (live) status = "Ao vivo";
+  else if (game.status === "Em andamento" && game.timer)
+    status = timer.ended ? "Intervalo" : "Cronômetro parado";
   const fouls = summary.breakdown[period]?.fouls || { a: 0, b: 0 };
   const showFouls =
     game.mode === "Futsal" ||
@@ -93,7 +79,7 @@ export function MatchScore({ game, summary, side, onSelect }) {
         <strong>
           {game.cup || "Amistoso"} · {game.mode}
         </strong>
-        <span>{game.status}</span>
+        <span className={live ? "score-live" : undefined}>{status}</span>
       </div>
       <div className="score-main">
         {team("a")}
@@ -104,13 +90,14 @@ export function MatchScore({ game, summary, side, onSelect }) {
             <em>:</em>
             {summary.score.b}
           </b>
-          <span>
+          <span role="timer" aria-label="Tempo de jogo">
             <Icon name="clock" />
             {clock}
           </span>
         </div>
         {team("b")}
       </div>
+      {children}
       <div className="score-caption">
         {[
           game.date?.split("-").reverse().join("/"),
@@ -122,6 +109,179 @@ export function MatchScore({ game, summary, side, onSelect }) {
           .filter(Boolean)
           .join(" · ")}
       </div>
+    </section>
+  );
+}
+function PauseAction({ label, description, primary, onClick }) {
+  const dialog = useRef(null);
+  const titleId = useId();
+  return (
+    <div className="clock-pause-action">
+      <button className={primary ? "btn primary" : "btn"} onClick={onClick}>
+        {label}
+      </button>
+      <button
+        className="clock-help"
+        aria-label={`O que é ${label}?`}
+        aria-haspopup="dialog"
+        onClick={() => dialog.current.showModal()}
+      >
+        <span aria-hidden="true">i</span>
+      </button>
+      <dialog
+        ref={dialog}
+        className="clock-dialog"
+        aria-labelledby={titleId}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) event.currentTarget.close();
+        }}
+      >
+        <div className="clock-dialog-content">
+          <h2 id={titleId}>{label}</h2>
+          <p>{description}</p>
+          <button className="btn" autoFocus onClick={() => dialog.current.close()}>
+            Fechar
+          </button>
+        </div>
+      </dialog>
+    </div>
+  );
+}
+
+export function ClockControls({ game, summary, save, onFinish }) {
+  const timer = matchTimer(game, summary);
+  const running = timer.started !== null;
+  const nextPeriods = periods.slice(periods.indexOf(timer.period) + 1);
+  const [selectedPeriod, setSelectedPeriod] = useState("");
+  const nextPeriod = nextPeriods.includes(selectedPeriod)
+    ? selectedPeriod
+    : nextPeriods[0];
+  const pending = useRef(null);
+
+  async function update(action, change, status = game.status) {
+    if (pending.current?.game !== game || pending.current?.action !== action)
+      pending.current = {
+        game,
+        action,
+        updated: { ...game, status, timer: change(Date.now()) },
+      };
+    if (!(await save(pending.current.updated))) return;
+    pending.current = null;
+    if (status === "Encerrado") onFinish();
+  }
+
+  const marks = clockMarks(timer);
+  const canControl = ["Agendado", "Em andamento"].includes(game.status);
+  if (!canControl && !marks.length) return null;
+  const waiting = game.status === "Agendado";
+
+  return (
+    <section className="clock-controls" aria-label="Controle do cronômetro">
+      <div className="clock-primary" hidden={!canControl}>
+        {running ? (
+          <>
+            <PauseAction
+              label="Pausa corrida"
+              description="Marca o tempo atual para preencher o próximo lance. O cronômetro continua correndo."
+              primary
+              onClick={() => update("mark", (now) => markMatchClock(timer, now))}
+            />
+            <PauseAction
+              label="Pausa real"
+              description="Para o cronômetro. Ao retomar, a contagem continua do ponto em que parou."
+              onClick={() => update("pause", (now) => stopMatchClock(timer, now))}
+            />
+          </>
+        ) : timer.ended && !waiting ? (
+          nextPeriod && (
+            <>
+              <select
+                aria-label="Próximo período"
+                value={nextPeriod}
+                onChange={(e) => setSelectedPeriod(e.target.value)}
+              >
+                {nextPeriods.map((period) => (
+                  <option key={period}>{period}</option>
+                ))}
+              </select>
+              <button
+                className="btn primary"
+                onClick={() =>
+                  update("period:" + nextPeriod, (now) => ({
+                    period: nextPeriod,
+                    elapsed: 0,
+                    started: now,
+                    marks,
+                  }))
+                }
+              >
+                Iniciar período
+              </button>
+            </>
+          )
+        ) : (
+          <button
+            className="btn primary"
+            onClick={() =>
+              update(
+                "start",
+                (now) =>
+                  waiting
+                    ? { period: periods[0], elapsed: 0, started: now }
+                    : { ...timer, started: now },
+                "Em andamento",
+              )
+            }
+          >
+            {waiting ? "Iniciar partida" : "Retomar cronômetro"}
+          </button>
+        )}
+      </div>
+      {canControl && !waiting && (
+        <div className="clock-secondary">
+          {!timer.ended && nextPeriod && (
+            <button
+              className="btn"
+              onClick={() => update("interval", (now) => stopMatchClock(timer, now, true))}
+            >
+              Intervalo
+            </button>
+          )}
+          <button
+            className="btn"
+            onClick={() => {
+              if (confirm("Encerrar a partida e abrir a conferência?"))
+                update("finish", (now) => stopMatchClock(timer, now, true), "Encerrado");
+            }}
+          >
+            Encerrar partida
+          </button>
+        </div>
+      )}
+      {canControl && !waiting && timer.capturedMs != null && (
+        <div className="clock-capture">
+          <span role="status">
+            {formatMatchClock(timer.capturedMs)} marcado para o próximo lance.
+            {running && " O relógio segue correndo."}
+          </span>
+          <button
+            className="btn"
+            onClick={() => update("clear", () => ({ ...timer, marks, capturedMs: null }))}
+          >
+            Limpar marca
+          </button>
+        </div>
+      )}
+      {marks.length > 0 && (
+        <div className="clock-marks">
+          <strong>Últimas pausas corridas</strong>
+          <ol>
+            {marks.map(({ period, ms }, index) => (
+              <li key={index}><b>{formatMatchClock(ms)}</b> · {period}</li>
+            ))}
+          </ol>
+        </div>
+      )}
     </section>
   );
 }
@@ -211,10 +371,12 @@ export function EventDesk({ game, summary, side, save }) {
     [error, setError] = useState("");
   const timer = matchTimer(game, summary),
     available = types(game);
+  const timing = available.filter((t) => ["Tempo t?cnico", "Acr?scimos"].includes(t));
   const actions = {
+    Tempo: timing,
     Gol: ["Gol", "Gol contra"],
     Cartão: ["Amarelo", "Segundo amarelo", "Vermelho"],
-    Falta: ["Falta acumulada"],
+    Falta: ["Falta acumulada", "Falta"].filter((type) => available.includes(type)),
     Outros: available.filter(
       (t) =>
         ![
@@ -224,6 +386,8 @@ export function EventDesk({ game, summary, side, save }) {
           "Segundo amarelo",
           "Vermelho",
           "Falta acumulada",
+          "Falta",
+          ...timing,
         ].includes(t),
     ),
   };
@@ -237,17 +401,16 @@ export function EventDesk({ game, summary, side, save }) {
     close();
     if (label === action) return;
     setAction(label);
-    if (label !== "Tempo")
-      setItem({
-        type: actions[label][0],
-        side,
-        shirt: "",
-        enter: "",
-        period: timer.period,
-        clock: formatClock(secondsAt(timer, Date.now())),
-        note: "",
-        returnTime: "",
-      });
+    setItem({
+      type: actions[label][0],
+      side,
+      shirt: "",
+      enter: "",
+      period: timer.period,
+      clock: formatMatchClock(timer.capturedMs ?? elapsedAt(timer, Date.now())),
+      note: "",
+      returnTime: "",
+    });
   }
   function edit(i) {
     const event = game.events[i];
@@ -264,7 +427,10 @@ export function EventDesk({ game, summary, side, save }) {
     if (remove) events.splice(editing, 1);
     else if (editing === null) events.push(item);
     else events[editing] = item;
-    if (await save({ ...game, events })) close();
+    const consumeMark = editing === null && timer.capturedMs != null;
+    const updated = { ...game, events };
+    if (consumeMark) updated.timer = { ...timer, marks: clockMarks(timer), capturedMs: null };
+    if (await save(updated)) close();
     else setError("Confira a mensagem de gravação antes de continuar.");
   }
   function control(key, label, options) {
@@ -335,10 +501,6 @@ export function EventDesk({ game, summary, side, save }) {
           .map((p) => [p.shirt, "#" + p.shirt + " · " + p.name]),
       ]
     : [];
-  async function updateClock(next, status = game.status) {
-    await save({ ...game, status, timer: next });
-  }
-  const running = !!timer.started;
   return (
     <div className="desk-grid">
       <section className="event-console">
@@ -352,8 +514,8 @@ export function EventDesk({ game, summary, side, save }) {
           {[
             "Gol",
             "Cartão",
-            ...(available.includes("Falta acumulada") ? ["Falta"] : []),
-            "Tempo",
+            "Falta",
+            ...(timing.length ? ["Tempo"] : []),
             "Outros",
           ].map((name) => (
             <button
@@ -376,71 +538,6 @@ export function EventDesk({ game, summary, side, save }) {
             </button>
           ))}
         </div>
-        {action === "Tempo" && (
-          <div className="event-fields">
-            <label>
-              Período
-              <select
-                value={timer.period}
-                disabled={running}
-                onChange={(e) =>
-                  updateClock({
-                    period: e.target.value,
-                    elapsed: 0,
-                    started: null,
-                  })
-                }
-              >
-                {periods.map((p) => (
-                  <option key={p}>{p}</option>
-                ))}
-              </select>
-            </label>
-            <div className="actions">
-              <button
-                className="btn primary"
-                disabled={
-                  timer.ended ||
-                  (!running && ["Encerrado", "W.O."].includes(game.status))
-                }
-                onClick={() =>
-                  updateClock(
-                    {
-                      ...timer,
-                      elapsed: secondsAt(timer, Date.now()),
-                      started: running ? null : Date.now(),
-                    },
-                    "Em andamento",
-                  )
-                }
-              >
-                {running ? "Pausar" : "Iniciar"} cronômetro
-              </button>
-              <button
-                className="btn"
-                disabled={timer.ended}
-                onClick={() =>
-                  updateClock({
-                    ...timer,
-                    elapsed: secondsAt(timer, Date.now()),
-                    started: null,
-                    ended: true,
-                  })
-                }
-              >
-                Encerrar período
-              </button>
-            </div>
-            {timer.ended && (
-              <button
-                className="btn"
-                onClick={() => updateClock({ ...timer, ended: false })}
-              >
-                Reabrir período
-              </button>
-            )}
-          </div>
-        )}
         {item && (
           <div className="event-fields">
             <h3>
@@ -459,6 +556,20 @@ export function EventDesk({ game, summary, side, save }) {
                 control("enter", "Quem entra", athletes)}
               {control("period", "Período", periods)}
               {control("clock", "Tempo (min:seg)")}
+              {editing === null && timer.capturedMs != null && (
+                <button
+                  className="btn"
+                  onClick={() =>
+                    setItem({
+                      ...item,
+                      period: timer.period,
+                      clock: formatMatchClock(timer.capturedMs),
+                    })
+                  }
+                >
+                  Usar marca da pausa
+                </button>
+              )}
             </div>
             <details>
               <summary>Detalhes da ocorrência</summary>

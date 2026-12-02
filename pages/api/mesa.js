@@ -31,7 +31,7 @@ export default async function handler(req, res) {
           staff,
           sheets: (
             await db.query(
-              "select id,draft,operator_id,version,revision,slug,publication->>'status' as active from sheets order by updated_at desc",
+              "select id,draft,operator_id,version,revision,slug,publication->>'status' as active from sheets where draft is not null order by updated_at desc",
             )
           ).rows,
         });
@@ -93,6 +93,7 @@ export default async function handler(req, res) {
         .select(
           "id,version,revision,slug,operator_id, draft,active:publication->>status",
         )
+        .not("draft", "is", null)
         .order("updated_at", { ascending: false });
       const sheets =
         me.role === "visitante"

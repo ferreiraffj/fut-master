@@ -9,6 +9,9 @@ const paths = {
   pin: "M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 0 1 16 0zM14 10a2 2 0 1 1-4 0 2 2 0 1 1 4 0",
   cup: "M7 3h10v6a5 5 0 0 1-10 0zM7 5H3v2a5 5 0 0 0 5 5m9-7h4v2a5 5 0 0 1-5 5M12 14v5m-5 2h10",
   arrow: "m9 5 7 7-7 7",
+  back: "M20 12H4m7-7-7 7 7 7",
+  check: "M5 12l4 4L19 6",
+  save: "M4 3h13l4 4v14H3V3zM7 3v6h9V3M7 21v-8h10v8",
   ball: "M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 7l5 4-2 5H9l-2-5zM12 7V3m5 8 4-1m-6 6 2 4m-8-4-2 4m0-9-4-1",
   clock: "M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 6v6l4 2",
 };
@@ -66,14 +69,16 @@ export function Crest({ name, small = false }) {
     </svg>
   );
 }
-export function Layout({ title, children, local = false }) {
+export function Layout({ title, children, local = false, matchDesk = false }) {
   return (
     <>
       <Head>
         <title>{title + " · Fut Master"}</title>
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="viewport" content={matchDesk
+          ? "width=device-width, initial-scale=1, viewport-fit=cover"
+          : "width=device-width, initial-scale=1"} />
       </Head>
-      <header>
+      <header className={matchDesk ? "desk-header" : undefined}>
         <div className="bar wrap">
           <Link className="brand" href="/">
             <svg className="mark" viewBox="0 0 36 40" aria-hidden="true">
@@ -96,7 +101,7 @@ export function Layout({ title, children, local = false }) {
           </Link>
         </div>
       </header>
-      <main className="wrap">
+      <main className={matchDesk ? "wrap desk-page" : "wrap"}>
         {children}
         {local && (
           <p className="footnote">

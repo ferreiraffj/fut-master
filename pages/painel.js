@@ -62,7 +62,7 @@ export default function Panel({ local }) {
   }
   const admin = data?.me.role === "admin";
   return (
-    <Layout title="Área da mesa" local={local}>
+    <Layout title="Área da mesa" local={local} matchDesk={Boolean(sheet)}>
       {sheet ? (
         <Editor
           key={sheet.id}
@@ -134,7 +134,9 @@ export default function Panel({ local }) {
                         {s.draft.date} · {s.draft.mode} ·{" "}
                         {s.active
                           ? "Publicada · revisão " + s.revision
-                          : "Rascunho"}
+                          : s.revision > 0
+                            ? "Retirada · revisão " + s.revision
+                            : "Rascunho"}
                       </small>
                     </div>
                     {s.active && <Link href={"/" + s.slug}>Súmula</Link>}

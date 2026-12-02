@@ -1,6 +1,68 @@
 import { useEffect, useRef, useState } from "react";
 import { modes, statuses, project, validate } from "../lib/domain.mjs";
-import { MatchScore, EventDesk } from "./MatchConsole";
+import { ClockControls, MatchScore, EventDesk } from "./MatchConsole";
+import { Icon } from "./Layout";
+import { stopMatchClock } from "../lib/match-clock.mjs";
+
+const sheetSections = ["Partida", "Escalações", "Pênaltis"];
+function SheetNavigation({ tab, onSelect }) {
+  const menu = useRef(null);
+  const trigger = useRef(null);
+  const active = sheetSections.includes(tab);
+
+  useEffect(() => {
+    function dismiss(event) {
+      if (!menu.current.contains(event.target)) menu.current.open = false;
+    }
+    document.addEventListener("pointerdown", dismiss);
+    document.addEventListener("focusin", dismiss);
+    return () => {
+      document.removeEventListener("pointerdown", dismiss);
+      document.removeEventListener("focusin", dismiss);
+    };
+  }, []);
+
+  function close() {
+    menu.current.open = false;
+    trigger.current.focus({ preventScroll: true });
+  }
+
+  return (
+    <details
+      className="desk-nav-data"
+      data-active={active}
+      ref={menu}
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && menu.current.open) {
+          event.preventDefault();
+          close();
+        }
+      }}
+    >
+      <summary ref={trigger} aria-label="Dados da súmula">
+        <span className="desk-nav-icon"><Icon name="doc" /></span>
+        <span className="desk-desktop-label">{active ? tab : "Dados da súmula"}</span>
+        <span className="desk-mobile-label">Súmula</span>
+      </summary>
+      <ul className="desk-sheet-options" aria-label="Dados da súmula">
+        {sheetSections.map((section) => (
+          <li key={section}>
+            <button
+              aria-current={tab === section ? "page" : undefined}
+              onClick={() => {
+                close();
+                onSelect(section);
+              }}
+            >
+              {section}
+              {tab === section && <Icon name="check" />}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </details>
+  );
+}
 import { request } from "../lib/client";
 function Field({ label, options, value, onChange, type = "text", ...rest }) {
   const props = {
@@ -228,20 +290,16 @@ export default function Editor({ sheet, staff, admin, onClose }) {
     [reason, setReason] = useState(""),
     [busy, setBusy] = useState(false),
     [msg, setMsg] = useState(""),
-    [dirty, setDirty] = useState(false);
+    [dirty, setDirty] = useState(false),
+    [manualSave, setManualSave] = useState(false);
   const retry = useRef(null);
   function change(g) {
-    if (g.timer?.started && g.status !== "Em andamento") {
+    if (g.timer && g.status !== game.status && g.status !== "Em andamento") {
       g = {
         ...g,
         timer: {
-          ...g.timer,
-          elapsed: Math.min(
-            59999,
-            g.timer.elapsed +
-              Math.max(0, Math.floor((Date.now() - g.timer.started) / 1000)),
-          ),
-          started: null,
+          ...stopMatchClock(g.timer, Date.now(), g.status === "Encerrado"),
+          capturedMs: null,
         },
       };
     }
@@ -267,7 +325,8 @@ export default function Editor({ sheet, staff, admin, onClose }) {
       onChange={(v) => change({ ...game, [key]: v })}
     />
   );
-  async function write(operation, current = game) {
+  async function write(operation, current = game, fromSaveButton = false) {
+    setManualSave(fromSaveButton);
     setBusy(true);
     setMsg("");
     try {
@@ -313,25 +372,77 @@ export default function Editor({ sheet, staff, admin, onClose }) {
       setBusy(false);
     }
   }
+  useEffect(() => {
+    if (!manualSave || busy || msg !== "Rascunho salvo.") return;
+    const timeout = window.setTimeout(() => setManualSave(false), 3000);
+    return () => window.clearTimeout(timeout);
+  }, [manualSave, busy, msg]);
   const p = project(game);
+  function closeEditor() {
+    if (!dirty || confirm("Descartar as alterações ainda não salvas?")) onClose();
+  }
+  function navigateTo(section) {
+    if (section === tab) return;
+    setTab(section);
+    if (window.matchMedia("(max-width: 760px)").matches) window.scrollTo(0, 0);
+  }
+  const saveStatus = (
+    <p role="status" className={manualSave && (busy || msg)
+      ? "desk-save-status desk-fab-feedback"
+      : "desk-save-status"}>
+      {busy
+        ? "Gravando…"
+        : msg || (dirty ? "Alterações pendentes de gravação." : "")}
+    </p>
+  );
   return (
     <>
       <button
-        className="btn"
-        onClick={() => {
-          if (!dirty || confirm("Descartar as alterações ainda não salvas?"))
-            onClose();
-        }}
+        className="btn desk-back"
+        onClick={closeEditor}
       >
         ‹ Voltar ao painel
       </button>
       <div className="match-heading">
         <h1>Mesa da partida</h1>
         <span>
-          {active ? "Publicada · revisão " + revision : "Rascunho privado"}
+          {active
+            ? "Publicada · revisão " + revision
+            : revision > 0
+              ? "Publicação retirada"
+              : "Rascunho privado"}
         </span>
       </div>
       <fieldset disabled={busy} className="match-editor editor">
+        <nav className="desk-navigation" aria-label="Seções da súmula"
+          style={{ "--desk-active-slot": tab === "Mesa" ? 1 : tab === "Conferência" ? 3 : 2 }}>
+          <span className="desk-nav-track" aria-hidden="true" />
+          <button className="desk-mobile-only" onClick={closeEditor}>
+            <span className="desk-nav-icon"><Icon name="back" /></span>
+            <span>Voltar</span>
+          </button>
+          <button
+            className="btn"
+            aria-pressed={tab === "Mesa"}
+            onClick={() => navigateTo("Mesa")}
+          >
+            <span className="desk-nav-icon"><Icon name="ball" /></span>
+            <span>Mesa</span>
+          </button>
+          <SheetNavigation tab={tab} onSelect={navigateTo} />
+          <button
+            className="btn"
+            aria-pressed={tab === "Conferência"}
+            onClick={() => navigateTo("Conferência")}
+          >
+            <span className="desk-nav-icon"><Icon name="check" /></span>
+            <span>Conferência</span>
+          </button>
+          <button className="desk-mobile-only" aria-label="Acessar painel" onClick={closeEditor}>
+            <span className="desk-nav-icon"><Icon name="user" /></span>
+            <span>Painel</span>
+          </button>
+        </nav>
         <MatchScore
           game={game}
           summary={p}
@@ -340,21 +451,17 @@ export default function Editor({ sheet, staff, admin, onClose }) {
             setSide(value);
             setTab("Mesa");
           }}
-        />
-        <div className="filters">
-          {["Mesa", "Partida", "Escalações", "Pênaltis", "Conferência"].map(
-            (t) => (
-              <button
-                className="filter"
-                key={t}
-                aria-pressed={tab === t}
-                onClick={() => setTab(t)}
-              >
-                {t}
-              </button>
-            ),
+        >
+          {tab === "Mesa" && (
+            <ClockControls
+              game={game}
+              summary={p}
+              save={(updated) => write("save", updated)}
+              onFinish={() => setTab("Conferência")}
+            />
           )}
-        </div>
+        </MatchScore>
+        {tab === "Mesa" ? saveStatus : <div className="desk-section-spacing" />}
         {tab === "Mesa" && (
           <EventDesk
             key={side}
@@ -484,8 +591,9 @@ export default function Editor({ sheet, staff, admin, onClose }) {
         )}
         <div className="savebar">
           <div className="actions">
-            <button className="btn primary" onClick={() => write("save")}>
-              Salvar rascunho
+            <button className="btn primary desk-save" aria-label="Salvar rascunho" onClick={() => write("save", game, true)}>
+              <span className="desk-mobile-only"><Icon name="save" /></span>
+              <span className="desk-save-label">Salvar rascunho</span>
             </button>
             {admin && tab === "Conferência" && (
               <>
@@ -500,11 +608,7 @@ export default function Editor({ sheet, staff, admin, onClose }) {
               </>
             )}
           </div>
-          <p role="status">
-            {busy
-              ? "Gravando…"
-              : msg || (dirty ? "Alterações pendentes de gravação." : "")}
-          </p>
+          {tab !== "Mesa" && saveStatus}
         </div>
       </fieldset>
     </>
